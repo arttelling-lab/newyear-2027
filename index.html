@@ -50,11 +50,24 @@ a{color:inherit}
 .serif{font-family:"Noto Serif KR",serif}
 
 /* ---------- hero ---------- */
-.hero{padding:28px 18px 26px;display:flex;justify-content:center}
-.hero img{
-  display:block;width:min(520px,100%);height:auto;border-radius:18px;background:var(--green);
+.hero{
+  min-height:100svh;padding:24px 18px 28px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.card-open{
+  display:block;width:min(520px,100%,calc((100svh - 170px) * .8));min-width:240px;
+  padding:0;border:0;border-radius:18px;background:var(--green);
   box-shadow:0 30px 70px rgba(12,59,51,.35),0 8px 22px rgba(12,59,51,.25);
 }
+.card-open img{display:block;width:100%;height:auto;border-radius:18px}
+.open-btn{
+  margin-top:26px;padding:13px 34px;border:0;border-radius:999px;
+  background:var(--red);color:#FFF8EA;font-size:17px;font-weight:800;letter-spacing:.04em;
+  box-shadow:0 12px 26px rgba(166,43,43,.3);
+}
+.card-open:focus-visible,.open-btn:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.opened .hero{min-height:0}
+.opened .open-btn{display:none}
 .seal{
   width:52px;height:52px;border-radius:9px;background:var(--red);color:#FFF6E8;
   display:flex;align-items:center;justify-content:center;
@@ -63,7 +76,8 @@ a{color:inherit}
   transform:rotate(-3deg);
 }
 /* ---------- letter ---------- */
-.letter-zone{padding:10px 18px 60px}
+.letter-zone{padding:10px 18px 60px;display:none;scroll-margin-top:8px}
+.letter-zone.show{display:block}
 .paper{
   max-width:680px;margin:0 auto;background:var(--paper);
   border:1px solid var(--line);border-radius:16px;
@@ -100,6 +114,8 @@ a{color:inherit}
 .sign .date{margin:0;font-family:"Noto Serif KR",serif;font-size:15px;color:var(--muted)}
 .sign .name{margin:8px 0 0;font-family:"Noto Serif KR",serif;font-size:20px;font-weight:900;color:var(--green)}
 .sign .seal{margin:14px 0 0 auto;width:46px;height:46px;font-size:17px}
+
+.letter-zone:focus{outline:none}
 
 /* staggered reveal */
 .reveal{opacity:0;transform:translateY(26px)}
@@ -147,14 +163,17 @@ a{color:inherit}
 
 <!-- ===== 예향으로 전하는 인사 ===== -->
 <header class="hero">
+  <button class="card-open" id="cardOpen" type="button" aria-controls="letter" aria-expanded="false">
   <picture>
     <source srcset="assets/yehyang-still.jpg" media="(prefers-reduced-motion: reduce)">
     <img src="assets/yehyang.webp" width="540" height="675" alt="2027 새해, 예향으로 전하는 인사. 봉황처럼 비상하시고 모란부귀하시길. 아트텔링 김선중 대표">
   </picture>
+  </button>
+  <button class="open-btn" id="openBtn" type="button" aria-controls="letter">편지 열기</button>
 </header>
 
 <!-- ===== 편지 ===== -->
-<main class="letter-zone show">
+<main class="letter-zone" id="letter" tabindex="-1">
   <article class="paper" aria-label="새해 편지">
     <div class="paper-head reveal" style="--i:0">
       <p class="kicker">신년 인사</p>
@@ -209,6 +228,20 @@ a{color:inherit}
 </main>
 
 <script>
+(function(){
+  var letter = document.getElementById("letter");
+  var card = document.getElementById("cardOpen");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function openLetter(){
+    letter.classList.add("show");
+    document.body.classList.add("opened");
+    card.setAttribute("aria-expanded","true");
+    letter.focus({preventScroll:true});
+    letter.scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"start"});
+  }
+  card.addEventListener("click", openLetter);
+  document.getElementById("openBtn").addEventListener("click", openLetter);
+})();
 document.querySelectorAll(".flip").forEach(function(card){
   card.addEventListener("click", function(){
     card.classList.toggle("flipped");

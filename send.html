@@ -20,8 +20,11 @@ textarea{display:block;width:100%;height:230px;margin-top:10px;padding:12px;bord
 button{width:100%;min-height:52px;border:0;border-radius:10px;background:#FEE500;color:#191600;font:inherit;font-weight:700;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,textarea:focus-visible{outline:3px solid #0C3B33;outline-offset:2px}
-#status{margin-top:12px;color:#A62B2B}
-#status:empty{display:none}
+#cardImg{display:block;width:150px;height:auto;margin:14px auto;border-radius:8px}
+.save{margin-top:10px;text-align:center}
+.save a{display:inline-block;padding:8px;color:#0C3B33}
+.status{margin-top:12px;color:#A62B2B}
+.status:empty{display:none}
 </style>
 </head>
 <body>
@@ -29,7 +32,11 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #0C3B33;outline-of
   <h1>새해 인사 보내기</h1>
   <section>
     <h2>1. 움직이는 카드 보내기</h2>
-    <p>카카오톡 채팅방에 카드 GIF 파일을 먼저 첨부해 보냅니다.</p>
+    <p>버튼을 누른 뒤 카카오톡을 고르고, 받는 분을 선택합니다.</p>
+    <img id="cardImg" src="assets/newyear-card.gif" width="480" height="807" alt="새해의 첫 빛이 당신의 마음에 머물기를">
+    <button id="sendCard" type="button" disabled>카드 준비 중</button>
+    <p class="save"><a href="assets/newyear-card.gif" download="newyear-card.gif">카드 파일 저장하기</a></p>
+    <p id="cardStatus" class="status" role="status"></p>
   </section>
   <section>
     <h2>2. 인사말과 [카드 열기] 보내기</h2>
@@ -41,7 +48,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #0C3B33;outline-of
 아트텔링 김선중 대표 올림</textarea>
     <p id="count" aria-live="polite"></p>
     <button id="send" type="button">카카오톡으로 보내기</button>
-    <p id="status" role="status"></p>
+    <p id="status" class="status" role="status"></p>
   </section>
 </main>
 <script>
@@ -69,6 +76,32 @@ if (!KAKAO_JS_KEY) {
   Kakao.init(KAKAO_JS_KEY);
   ready = true;
 }
+
+// 1단계: 휴대폰의 공유 창으로 GIF 파일을 넘긴다. 누르는 즉시 열려야 하므로 파일을 미리 받아 둔다.
+var sendCard = document.getElementById("sendCard");
+var cardStatus = document.getElementById("cardStatus");
+var cardFile = null;
+fetch("assets/newyear-card.gif").then(function(r){
+  if (!r.ok) throw new Error(r.status);
+  return r.blob();
+}).then(function(b){
+  cardFile = new File([b], "newyear-card.gif", { type: "image/gif" });
+  sendCard.textContent = "움직이는 카드 보내기";
+  if (navigator.canShare && navigator.canShare({ files: [cardFile] })) {
+    sendCard.disabled = false;
+  } else {
+    cardStatus.textContent = "이 화면에서는 바로 보낼 수 없습니다. 휴대폰의 Safari나 Chrome에서 열거나, 카드 파일을 저장해 카카오톡에 첨부해 주세요.";
+  }
+}).catch(function(){
+  sendCard.textContent = "움직이는 카드 보내기";
+  cardStatus.textContent = "카드를 불러오지 못했습니다. 새로고침해 주세요.";
+});
+sendCard.addEventListener("click", function(){
+  cardStatus.textContent = "";
+  navigator.share({ files: [cardFile] }).catch(function(e){
+    if (e.name !== "AbortError") cardStatus.textContent = "공유 창을 열지 못했습니다. 카드 파일을 저장해 카카오톡에 첨부해 주세요.";
+  });
+});
 
 msg.addEventListener("input", update);
 send.addEventListener("click", function(){
