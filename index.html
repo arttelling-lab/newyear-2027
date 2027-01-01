@@ -78,8 +78,8 @@ a{color:inherit}
 /* ---------- letter ---------- */
 .letter-zone{padding:10px 18px 60px;display:none;scroll-margin-top:8px}
 .letter-zone.show{display:block}
-.letter-only .hero{display:none}
-.letter-only .letter-zone{padding-top:24px}
+.with-letter .hero{min-height:0}
+.with-letter .open-btn{display:none}
 .paper{
   max-width:680px;margin:0 auto;background:var(--paper);
   border:1px solid var(--line);border-radius:16px;
@@ -161,8 +161,8 @@ a{color:inherit}
 }
 </style>
 <script>
-// 카카오톡의 [편지 열기]로 들어오면 카드를 건너뛰고 편지부터 보여 준다.
-if (new URLSearchParams(location.search).has("letter")) document.documentElement.classList.add("letter-only");
+// 카카오톡의 [편지 열기]로 들어오면 움직이는 카드 아래에 편지를 바로 펼쳐 둔다.
+if (new URLSearchParams(location.search).has("letter")) document.documentElement.classList.add("with-letter");
 </script>
 </head>
 <body>
@@ -172,7 +172,7 @@ if (new URLSearchParams(location.search).has("letter")) document.documentElement
   <button class="card-open" id="cardOpen" type="button" aria-controls="letter" aria-expanded="false">
   <picture>
     <source srcset="assets/yehyang-still.jpg" media="(prefers-reduced-motion: reduce)">
-    <img loading="lazy" src="assets/yehyang.webp" width="540" height="675" alt="2027 새해, 예향으로 전하는 인사. 봉황처럼 비상하시고 모란부귀하시길. 아트텔링 김선중 대표">
+    <img src="assets/yehyang.webp" width="540" height="675" alt="2027 새해, 예향으로 전하는 인사. 봉황처럼 비상하시고 모란부귀하시길. 아트텔링 김선중 대표">
   </picture>
   </button>
   <button class="open-btn" id="openBtn" type="button" aria-controls="letter">편지 열기</button>
@@ -245,7 +245,7 @@ if (new URLSearchParams(location.search).has("letter")) document.documentElement
     letter.focus({preventScroll:true});
     letter.scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"start"});
   }
-  if (document.documentElement.classList.contains("letter-only")) letter.classList.add("show");
+  if (document.documentElement.classList.contains("with-letter")) letter.classList.add("show");
   card.addEventListener("click", openLetter);
   document.getElementById("openBtn").addEventListener("click", openLetter);
 })();
